@@ -10,6 +10,7 @@ Hands-on Apache Airflow 3 pipelines on AWS EC2 (Ubuntu) with Docker Compose, fol
 | 04 | Asset-aware scheduling | Producer/consumer DAGs linked by asset URI, passing the data date via event extra (Metadata), skip updates with AirflowSkipException, multi-asset (AND) consumer, custom AssetOrTimeSchedule DAG comparing time-based vs asset-triggered runs |
 | 05 | Templating tasks using the Airflow context | Jinja templating in BashOperator / PythonOperator verified via Rendered Template (UI) and `airflow tasks render` (CLI), Wikimedia pageview pipeline (download → extract → INSERT into Postgres), worker-local /tmp limitation, idempotent re-run with UNIQUE + ON CONFLICT DO NOTHING (5 rows, 0 duplicates) |
 | 06 | Defining dependencies between tasks | Fan-out/fan-in, branching inside a task vs BranchPythonOperator with none_failed join, LatestOnlyOperator / AirflowSkipException, trigger-rule lab (forced failure, all_done cleanup, one_failed alert), XCom push/pull/template/return_value, Taskflow API (@task, @dag, mixed operators) |
+| 07 | Triggering workflows with external input | FileSensor / PythonSensor (glob generator bug fixed in lab), sensor deadlock with catchup, reschedule mode, DAG run conf via CLI, REST API trigger on /api/v2 with token, Kafka MessageQueueTrigger → AssetWatcher → Asset-scheduled DAG (empty messages also trigger runs) |
 
 ## Environment
 - AWS EC2 (Ubuntu), Docker Compose
