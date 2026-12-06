@@ -1,0 +1,108 @@
+x-airflow-common:
+  &airflow-common
+  environment:
+    AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    PYTHONPATH: /opt/airflow/dags
+    AIRFLOW__CORE__TEST_CONNECTION: "Enabled"
+    AIRFLOW__DAG_PROCESSOR__REFRESH_INTERVAL: 60
+    AIRFLOW__API_AUTH__JWT_SECRET: foo
+    AIRFLOW__API__SECRET_KEY: bar
+    # Dag specific connection setup
+    AWS_REGION: ${AWS_REGION}
+    MNIST_BUCKET: ${MNIST_BUCKET}
+    SAGEMAKER_EXEC_ROLE_ARN: ${SAGEMAKER_EXEC_ROLE_ARN}
+    AIRFLOW_CONN_INSIDE_AIRBNB: postgres://insideairbnb:insideairbnb@insideairbnb:5432/insideairbnb
+    AIRFLOW_CONN_LOCALS3: aws://secretaccess:secretkey@?endpoint_url=http%3A%2F%2Flocals3%3A9000
+    AIRFLOW_CONN_AWS_DEFAULT: aws://${AWS_ACCESS_KEY_ID}:${ENCODED_AWS_SECRET_ACCESS_KEY}@/?region_name=${AWS_REGION}
+  group_add:
+    - "988"
+  volumes:
+    - /var/run/docker.sock:/var/run/docker.sock
+    - ./dependencies:/dependencies
+
+services:
+  airflow-apiserver:
+    <<: *airflow-common
+
+  airflow-scheduler:
+    <<: *airflow-common
+
+  airflow-dag-processor:
+    <<: *airflow-common
+
+  airflow-worker:
+    <<: *airflow-common
+
+  airflow-triggerer:
+    <<: *airflow-common
+
+  airflow-init:
+    <<: *airflow-common
+
+  airflow-cli:
+    <<: *airflow-common
+
+  insideairbnb:
+    image: postgres:13-alpine
+    environment:
+      - POSTGRES_USER=insideairbnb
+      - POSTGRES_PASSWORD=insideairbnb
+      - POSTGRES_DB=insideairbnb
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 10s
+      retries: 5
+    volumes:
+      - ./scripts/postgres-init.sh:/docker-entrypoint-initdb.d/postgres-init.sh
+      - ./data/insideairbnb:/data/insideairbnb
+      - postgres-data-db-volume:/var/lib/postgresql/data
+
+  locals3:
+    image: pgsty/silo:RELEASE.2026-09-16T00-00-00Z
+    ports:
+      - "9000:9000"
+      - "35299:35299"
+    environment:
+      - MINIO_ACCESS_KEY=secretaccess
+      - MINIO_SECRET_KEY=secretkey
+      - MINIO_ROOT_USER=secretaccess
+      - MINIO_ROOT_PASSWORD=secretkey
+    command: "server /data"
+    volumes:
+      - locals3-data-volume:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 30s
+      timeout: 20s
+      retries: 3
+
+  locals3_init:
+    image: pgsty/silo:RELEASE.2026-09-16T00-00-00Z
+    depends_on:
+      - locals3
+    entrypoint: >
+      /bin/sh -c "
+      until (mcli alias set locals3 http://locals3:9000 secretaccess secretkey); do echo 'MinIO not up and running yet...' && sleep 1; done;
+      echo 'MinIO is available.';
+      mcli alias set locals3 http://locals3:9000 secretaccess secretkey;
+      mcli admin user add locals3/ secretaccess secretkey;
+      mcli admin policy set locals3/ readwrite user=secretaccess;
+      mcli mb locals3/inside-airbnb;
+      mcli anonymous set public locals3/inside-airbnb;
+      exit 0;
+      "
+
+  # These aren't actual services, but we include them to make sure that the
+  # corresponding images are built by when pulling up docker-compose.
+  numbercruncher:
+    build:
+      context: docker/numbercruncher
+    image: manning-airflow/numbercruncher
+    restart: "no"
+
+volumes:
+  locals3-data-volume:
+  postgres-data-db-volume:

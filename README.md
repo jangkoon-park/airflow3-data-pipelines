@@ -11,6 +11,7 @@ Hands-on Apache Airflow 3 pipelines on AWS EC2 (Ubuntu) with Docker Compose, fol
 | 05 | Templating tasks using the Airflow context | Jinja templating in BashOperator / PythonOperator verified via Rendered Template (UI) and `airflow tasks render` (CLI), Wikimedia pageview pipeline (download → extract → INSERT into Postgres), worker-local /tmp limitation, idempotent re-run with UNIQUE + ON CONFLICT DO NOTHING (5 rows, 0 duplicates) |
 | 06 | Defining dependencies between tasks | Fan-out/fan-in, branching inside a task vs BranchPythonOperator with none_failed join, LatestOnlyOperator / AirflowSkipException, trigger-rule lab (forced failure, all_done cleanup, one_failed alert), XCom push/pull/template/return_value, Taskflow API (@task, @dag, mixed operators) |
 | 07 | Triggering workflows with external input | FileSensor / PythonSensor (glob generator bug fixed in lab), sensor deadlock with catchup, reschedule mode, DAG run conf via CLI, REST API trigger on /api/v2 with token, Kafka MessageQueueTrigger → AssetWatcher → Asset-scheduled DAG (empty messages also trigger runs) |
+| 08 | Communicating with external systems | S3CopyObjectOperator on local S3 (Silo), SageMaker DAG & Chalice API read-through (not run, cost), custom PostgresToS3Operator (Postgres → CSV → S3), DockerOperator numbercruncher (docker.sock GID fix, pandas dtype fix, data_interval vs data date debugging) |
 
 ## Environment
 - AWS EC2 (Ubuntu), Docker Compose
