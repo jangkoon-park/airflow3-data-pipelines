@@ -13,6 +13,7 @@ Hands-on Apache Airflow 3 pipelines on AWS EC2 (Ubuntu) with Docker Compose, fol
 | 07 | Triggering workflows with external input | FileSensor / PythonSensor (glob generator bug fixed in lab), sensor deadlock with catchup, reschedule mode, DAG run conf via CLI, REST API trigger on /api/v2 with token, Kafka MessageQueueTrigger → AssetWatcher → Asset-scheduled DAG (empty messages also trigger runs) |
 | 08 | Communicating with external systems | S3CopyObjectOperator on local S3 (Silo), SageMaker DAG & Chalice API read-through (not run, cost), custom PostgresToS3Operator (Postgres → CSV → S3), DockerOperator numbercruncher (docker.sock GID fix, pandas dtype fix, data_interval vs data date debugging) |
 | 09 | Extending Airflow with custom operators and sensors | Custom Hook / Operator / Sensor, deferrable sensor with a custom Trigger (data present → event → success; data missing → 30s re-check → 60s timeout → failed), packaged as `airflow_movielens` and verified in Triggerer/Worker/DAG Processor, book bugs fixed (`found_records = True`, `check_interval`, `apply_defaults`), Airflow 3 Triggerer crash fixed (`to_thread` + connection lookup → `hook.get_conn()` first) |
+| 14 | RAG with Airflow and Weaviate | Swapped Azure/OpenAI for Google Gemini (gemini-embedding-001 + chat model), Weaviate 1.27 X-Google-Studio-Api-Key header, 01_Ingestion backfill via `airflow backfill create` (Airflow 3), Streamlit chat answering from Weaviate search (checks for UUID determinism and idempotency still pending) |
 
 ## Environment
 - AWS EC2 (Ubuntu), Docker Compose
