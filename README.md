@@ -17,6 +17,7 @@ Hands-on Apache Airflow 3 pipelines on AWS EC2 (Ubuntu) with Docker Compose, fol
 | 13 | NYC taxi vs Citi Bike project | API + file server -> MinIO -> pandas -> Postgres -> web page every 15 minutes, idempotent load verified by re-run, fixed taxi zone zip path and MinIO image |
 | 14 | RAG with Airflow and Weaviate | Swapped Azure/OpenAI for Google Gemini (gemini-embedding-001 + chat model), Weaviate 1.27 X-Google-Studio-Api-Key header, 01_Ingestion backfill via `airflow backfill create` (Airflow 3), Streamlit chat answering from Weaviate search (checks for UUID determinism and idempotency still pending) |
 | 15 | Operating Airflow | StatsD -> Prometheus -> Grafana dashboard (6 panels), forced failure captured in the dashboard, failure email via Gmail SMTP |
+| 16-17 | Securing Airflow / Deployment options | Checked the auth manager (FAB) and login account source, confirmed that an empty Fernet key stores connection passwords in plain text, compared managed services and Helm DAG deployment options (reading only) |
 
 ## Environment
 - AWS EC2 (Ubuntu), Docker Compose
